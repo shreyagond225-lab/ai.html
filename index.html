@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College AI Chatbot</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #141e30, #243b55);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.chat-container {
+    width: 430px;
+    max-width: 100%;
+    height: 650px;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.header {
+    background: #0756c9;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+.header h2 {
+    margin-bottom: 6px;
+}
+
+.status {
+    font-size: 13px;
+    color: #d4e6ff;
+}
+
+.chat-box {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    background: #f4f7fc;
+}
+
+.message {
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    max-width: 85%;
+    border-radius: 12px;
+    line-height: 1.5;
+    font-size: 14px;
+    white-space: pre-line;
+}
+
+.bot {
+    background: white;
+    color: #222;
+    border: 1px solid #e2e8f0;
+    border-top-left-radius: 2px;
+}
+
+.user {
+    background: #0756c9;
+    color: white;
+    margin-left: auto;
+    border-top-right-radius: 2px;
+}
+
+.quick-questions {
+    padding: 10px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    background: white;
+}
+
+.quick-questions button {
+    padding: 8px 12px;
+    border: 1px solid #0756c9;
+    color: #0756c9;
+    background: white;
+    border-radius: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.quick-questions button:hover {
+    background: #0756c9;
+    color: white;
+}
+
+.input-area {
+    display: flex;
+    padding: 14px;
+    gap: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    outline: none;
+}
+
+.input-area button {
+    background: #0756c9;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.input-area button:hover {
+    background: #003b91;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        <h2>🎓 College AI Assistant</h2>
+        <p class="status">● Online | Here to help students</p>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">
+            Hello! 👋 Welcome to College AI Assistant.
+
+            I can help you with:
+            • Admission information
+            • Courses and departments
+            • College fees
+            • Examination details
+            • Placement information
+            • College timings
+
+            How can I help you today?
+        </div>
+    </div>
+
+    <div class="quick-questions">
+        <button onclick="quickAsk('What courses are available?')">
+            Courses
+        </button>
+
+        <button onclick="quickAsk('Tell me about admission')">
+            Admission
+        </button>
+
+        <button onclick="quickAsk('What are the college timings?')">
+            Timings
+        </button>
+
+        <button onclick="quickAsk('Tell me about placements')">
+            Placements
+        </button>
+    </div>
+
+    <div class="input-area">
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Ask your question..."
+            onkeydown="if(event.key === 'Enter') sendMessage()"
+        >
+
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+
+const chatBox = document.getElementById("chatBox");
+const userInput = document.getElementById("userInput");
+
+// College information (Edit these details)
+const collegeInfo = {
+    name: "ABC College",
+    courses: "B.Tech, BBA, BCA, MBA, MCA and Diploma courses.",
+    admission: "Admissions are based on eligibility criteria and the applicable entrance examination.",
+    fees: "College fees depend on the selected course. Contact the admission office for the latest fee structure.",
+    exams: "Examinations are conducted according to the academic calendar.",
+    placements: "The placement cell provides career guidance, training, internships and placement assistance.",
+    timings: "College timings are generally 9:00 AM to 4:00 PM, Monday to Saturday.",
+    contact: "Please contact the college administration office for official contact details."
+};
+
+// Display messages
+function addMessage(message, sender) {
+    const div = document.createElement("div");
+    div.classList.add("message", sender);
+    div.textContent = message;
+
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Get chatbot response
+function getBotResponse(message) {
+
+    let msg = message.toLowerCase();
+
+    if (msg.includes("hello") || msg.includes("hi") || msg.includes("hey")) {
+        return "Hello! 👋 Welcome to " + collegeInfo.name +
+        ". How can I assist you today?";
+    }
+
+    else if (msg.includes("course") || msg.includes("department")) {
+        return "Available Courses:\n" + collegeInfo.courses;
+    }
+
+    else if (msg.includes("admission") || msg.includes("apply")) {
+        return "Admission Information:\n" + collegeInfo.admission;
+    }
+
+    else if (msg.includes("fee") || msg.includes("fees")) {
+        return "Fee Information:\n" + collegeInfo.fees;
+    }
+
+    else if (msg.includes("exam") || msg.includes("test")) {
+        return "Examination Details:\n" + collegeInfo.exams;
+    }
+
+    else if (msg.includes("placement") || msg.includes("job") || msg.includes("internship")) {
+        return "Placement Information:\n" + collegeInfo.placements;
+    }
+
+    else if (msg.includes("timing") || msg.includes("time") || msg.includes("schedule")) {
+        return "College Timings:\n" + collegeInfo.timings;
+    }
+
+    else if (msg.includes("contact") || msg.includes("phone")) {
+        return collegeInfo.contact;
+    }
+
+    else if (msg.includes("thank")) {
+        return "You're welcome! 😊 Feel free to ask more questions.";
+    }
+
+    else if (msg.includes("name")) {
+        return "I am your College AI Assistant! 🤖";
+    }
+
+    else {
+        return "Sorry, I don't have information about that question yet. Please contact the college administration or try asking about courses, admission, fees, exams, placements or timings.";
+    }
+}
+
+// Send message
+function sendMessage() {
+
+    let message = userInput.value.trim();
+
+    if (message === "") return;
+
+    addMessage(message, "user");
+
+    userInput.value = "";
+
+    setTimeout(function() {
+        let response = getBotResponse(message);
+        addMessage(response, "bot");
+    }, 500);
+}
+
+// Quick question
+function quickAsk(question) {
+    userInput.value = question;
+    sendMessage();
+}
+
+</script>
+
+</body>
+</html>
